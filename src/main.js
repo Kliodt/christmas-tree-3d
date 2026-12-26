@@ -1,9 +1,12 @@
+import { setupNeedles } from './needles.js'
+import { createCard, fadeInCards } from './card.js'
+import { watchPhotos } from './photos.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createPicker } from './picker.js'
 import { startOrbit } from './orbit.js'
-import { ALPHA_TEST, DROP, RADIUS, place } from './placement.js'
+import { ALPHA_TEST, place } from './placement.js'
 
 const renderer = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, alpha: true })
 renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2))
@@ -84,78 +87,74 @@ const shadow = new T.Mesh(new T.PlaneGeometry(3.7, 3.7), new T.MeshBasicMaterial
 shadow.rotation.x = -Math.PI / 2
 scene.add(shadow)
 
-const dot = new T.SphereGeometry(RADIUS, 20, 14)
-const thread = new T.CylinderGeometry(0.004, 0.004, DROP, 6)
-const red = new T.MeshStandardMaterial({ color: 0xff4224, emissive: 0xb4260e, roughness: 0.7 })
-const gold = new T.MeshBasicMaterial({ color: 0xffcd52 })
-const add = document.querySelector('#add')
 const shuffle = document.querySelector('#shuffle')
 const pick = createPicker(renderer, scene, camera, controls, points.length)
+const cards = []
+const fadeIn = fadeInCards(draw)
 let anchors = place(points)
-let count = 0
 
-const markers = new T.InstancedMesh(dot, red, points.length)
-const threads = new T.InstancedMesh(thread, gold, points.length)
-const hooks = new T.InstancedMesh(dot, gold, points.length)
-scene.add(markers, threads, hooks)
-
-function preparePins() {
-  const matrix = new T.Matrix4()
-  anchors.forEach(({ x, y, z }, i) => {
-    markers.setMatrixAt(i, matrix.makeTranslation(x, y - DROP, z))
-    threads.setMatrixAt(i, matrix.makeTranslation(x, y - DROP / 2, z))
-    hooks.setMatrixAt(i, matrix.makeScale(0.29, 0.29, 0.29).setPosition(x, y, z))
-  })
-  for (const mesh of [markers, threads, hooks]) {
-    mesh.count = anchors.length
-    mesh.computeBoundingSphere()
-    mesh.instanceMatrix.needsUpdate = true
-  }
+function positionCard(card, p, faceCamera) {
+  card.position.copy(p)
+  const direction = faceCamera
+    ? camera.position.clone().sub(p)
+    : p.clone().sub(trunkCenter(p.y))
+  card.rotation.y = Math.atan2(direction.x, direction.z) + card.userData.turn
 }
 
 function update() {
-  markers.count = threads.count = hooks.count = count
-  add.disabled = count === anchors.length
-  shuffle.disabled = count === 0
-  document.querySelector('#status').textContent = 'Игрушек: ' + count + (add.disabled ? ' · Нет свободных мест' : '')
+  const full = cards.length === anchors.length
+  shuffle.disabled = cards.length === 0
+  document.querySelector('#status').textContent = 'На ёлке: ' + cards.length + (full ? ' · Нет свободных мест' : '')
   draw()
 }
 
-add.onclick = () => {
-  const index = pick(anchors, count)
-  if (index < 0) {
-    document.querySelector('#status').textContent = 'Свободных мест не видно. Поверните камеру.'
-    return
+function hang(photo, visible) {
+  const count = cards.length
+  if (count === anchors.length) return false
+  const index = visible ? pick(anchors, count) : -1
+  if (index >= 0) {
+    const chosen = anchors[index]
+    anchors[index] = anchors[count]
+    anchors[count] = chosen
   }
-  const chosen = anchors[index]
-  anchors[index] = anchors[count]
-  anchors[count] = chosen
-  preparePins()
-  count++
+  const card = createCard(photo)
+  card.userData.photo = photo
+  positionCard(card, anchors[count], index >= 0)
+  cards.push(card)
+  scene.add(card)
+  fadeIn(card)
+  update()
+  return true
+}
+
+function removePhoto(id) {
+  const index = cards.findIndex(card => card.userData.photo.id === id)
+  const [card] = cards.splice(index, 1)
+  scene.remove(card)
+  anchors.push(anchors.splice(index, 1)[0])
+  const { face } = card.userData.photo
+  face.map.dispose()
+  for (const material of card.userData.materials) material.dispose()
   update()
 }
+
+watchPhotos(hang, removePhoto, () => cards.length < anchors.length, message => {
+  document.querySelector('#connection').textContent = message
+})
 
 shuffle.onclick = () => {
   for (let i = 0; i < 10; i++) {
     const next = place(points)
-    if (next.length >= count) {
+    if (next.length >= cards.length) {
       anchors = next
       break
     }
   }
-  preparePins()
+  cards.forEach((card, i) => positionCard(card, anchors[i], false))
   update()
 }
 
-const toggle = document.querySelector('#toggle')
-toggle.onclick = () => {
-  const visible = !needles[0].visible
-  for (const mesh of needles) mesh.visible = visible
-  toggle.title = toggle.ariaLabel = toggle.querySelector('span').textContent = visible ? 'Скрыть хвою' : 'Показать хвою'
-  draw()
-}
-preparePins()
-toggle.disabled = false
+setupNeedles(needles, draw)
 update()
 startOrbit(controls, trunkCenter)
 

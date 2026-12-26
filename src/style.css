@@ -33,8 +33,6 @@ header {
   position: fixed;
   top: 26px;
   right: 84px;
-  display: grid;
-  grid-template-columns: 1fr auto;
   width: 198px;
   padding: 8px 16px;
   border-radius: 20px;
@@ -42,6 +40,13 @@ header {
   box-shadow: 0 2px 12px #26432b12;
   font-size: 12px;
   font-weight: 600;
+}
+.motion label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.motion label + label {
+  margin-top: 8px;
 }
 .motion input {
   grid-column: span 2;
@@ -103,11 +108,11 @@ button:hover {
 button:disabled {
   opacity: 0.6;
 }
-#add {
+#shuffle {
   background: #164e3c;
   color: white;
 }
-#add:hover {
+#shuffle:hover {
   background: #206650;
 }
 #reset {
@@ -181,5 +186,36 @@ a {
   #toggle {
     width: 42px;
     padding: 0;
+  }
+}
+#connection {
+  margin-top: 6px;
+  font-size: 12px;
+  max-width: 200px;
+}
+.board-qr {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 150px;
+  border: 8px solid #f7f3e8;
+  padding: 6px;
+  background: #191d28;
+  box-shadow: 1px 3px 5px #25160666, 3px 8px 17px #25160638;
+}
+@media (max-width: 700px) {
+  .board-qr {
+    width: 112px;
+    border-width: 5px;
+    padding: 4px;
+  }
+  nav {
+    left: calc(50% - 56px);
+  }
+  footer {
+    left: 12px;
+    transform: none;
+    white-space: normal;
+    max-width: calc(100% - 132px);
   }
 }

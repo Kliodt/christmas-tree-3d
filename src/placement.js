@@ -1,9 +1,11 @@
 import { Vector3 } from 'three'
 
 export const ALPHA_TEST = 0.58
-export const DROP = 0.135
-export const RADIUS = 0.053
-export const INITIAL_SPACING = 0.32
+export const DROP = 0.21
+export const SIZE_VARIATION = 0.15
+export const BASE_RADIUS = 0.13
+export const RADIUS = BASE_RADIUS * (1 + SIZE_VARIATION)
+export const INITIAL_SPACING = 0.48
 const MIN_SPACING = 2 * RADIUS
 
 export function place(points) {
