@@ -219,3 +219,29 @@ a {
     max-width: calc(100% - 132px);
   }
 }
+#live {
+  width: 100%;
+  height: 26px;
+  padding: 0;
+  margin-top: 6px;
+  background: #e8efe8;
+  font-size: 12px;
+}
+#live:disabled {
+  cursor: default;
+  opacity: 1;
+}
+#live:disabled::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #278456;
+  border-radius: 50%;
+}
+#live:enabled:hover {
+  background: #d1e2d5;
+}
+.night header, .night #status, .night footer {
+  color: #fff9ea;
+  text-shadow: 0 1px 4px #0b1328;
+}

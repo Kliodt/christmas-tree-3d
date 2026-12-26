@@ -1,3 +1,4 @@
+import { setupLighting } from './lighting.js'
 import { setupNeedles } from './needles.js'
 import { createCard, fadeInCards } from './card.js'
 import { watchPhotos } from './photos.js'
@@ -8,8 +9,10 @@ import { createPicker } from './picker.js'
 import { startOrbit } from './orbit.js'
 import { ALPHA_TEST, place } from './placement.js'
 
+const PIXEL_RATIO = 1.5;
+
 const renderer = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, alpha: true })
-renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2))
+renderer.setPixelRatio(PIXEL_RATIO)
 const scene = new T.Scene()
 const camera = new T.PerspectiveCamera(36, 1, 0.015, 80)
 const controls = new OrbitControls(camera, renderer.domElement)
@@ -29,7 +32,26 @@ function trunkCenter(height) {
   )
 }
 
-const draw = () => renderer.render(scene, camera)
+const FRAME_INTERVAL = 1000 / 24
+let nextFrame = 0
+let pending = false
+
+function draw() {
+  if (pending) return
+  pending = true
+  requestAnimationFrame(renderFrame)
+}
+
+function renderFrame(now) {
+  if (now < nextFrame) {
+    requestAnimationFrame(renderFrame)
+    return
+  }
+  pending = false
+  nextFrame = (now - nextFrame >= FRAME_INTERVAL ? now : nextFrame) + FRAME_INTERVAL
+  renderer.render(scene, camera)
+}
+
 controls.addEventListener('change', () => {
   const center = trunkCenter(controls.target.y)
   camera.position.sub(controls.target).add(center)
@@ -68,9 +90,7 @@ model.scene.traverse(mesh => {
     mesh.material.color.setRGB(0.37, 0.64, 0.46)
   }
 })
-const sun = new T.DirectionalLight(0xfff3da, 2.3)
-sun.position.set(4, 7, 5)
-scene.add(model.scene, sun, new T.HemisphereLight(0xfffdf7, 0xd2d6c0, 2.1))
+scene.add(model.scene)
 
 const canvas = document.createElement('canvas')
 canvas.width = canvas.height = 256
@@ -154,6 +174,7 @@ shuffle.onclick = () => {
   update()
 }
 
+setupLighting(scene, model.scene, trunkCenter, draw)
 setupNeedles(needles, draw)
 update()
 startOrbit(controls, trunkCenter)
