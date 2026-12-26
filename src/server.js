@@ -1,0 +1,18 @@
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname } from 'node:path'
+
+const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary' }
+createServer(async (req, res) => {
+  const path = req.url.split('?')[0]
+  const file = path === '/' ? 'index.html' : path.slice(1)
+  try {
+    if (!/^(index\.html|(src|resources|node_modules\/three)\/[\w./-]+)$/.test(file) || file.includes('..')) throw Error()
+    const data = await readFile(file)
+    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' })
+    res.end(data)
+  } catch {
+    res.writeHead(404).end()
+  }
+}).listen(5192, '127.0.0.1', () => console.log('http://127.0.0.1:5192'))
+
