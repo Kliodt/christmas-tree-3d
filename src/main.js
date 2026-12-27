@@ -3,6 +3,9 @@ import { setupNeedles } from './needles.js'
 import { createCard, fadeInCards } from './card.js'
 import { watchPhotos } from './photos.js'
 import * as T from 'three'
+import { createStage } from './stage.js'
+import { createPanorama } from './panorama.js'
+import { createSnow } from './snow.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createPicker } from './picker.js'
@@ -10,14 +13,18 @@ import { startOrbit } from './orbit.js'
 import { ALPHA_TEST, place } from './placement.js'
 
 const PIXEL_RATIO = 1.5;
+const params = new URLSearchParams(location.search)
+const mode = ['winter', 'glow', 'stage', 'panorama'].find(name => params.has(name)) ?? 'glow'
+document.body.classList.add(mode)
 
 const renderer = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, alpha: true })
 renderer.setPixelRatio(PIXEL_RATIO)
 const scene = new T.Scene()
 const camera = new T.PerspectiveCamera(36, 1, 0.015, 80)
+camera.zoom = mode === 'stage' ? 1 / 3 : 1
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.minDistance = 0.35
-controls.maxDistance = 22
+controls.maxDistance = 22 * camera.zoom
 const trunk = await fetch('./resources/trunk.json').then(r => r.json())
 
 function trunkCenter(height) {
@@ -49,6 +56,12 @@ function renderFrame(now) {
   }
   pending = false
   nextFrame = (now - nextFrame >= FRAME_INTERVAL ? now : nextFrame) + FRAME_INTERVAL
+  if (mode === 'glow') {
+    const angle = controls.getAzimuthalAngle()
+    const offset = Math.sin(angle) * 2
+    const lift = (controls.target.y - 2.3) * 2
+    document.body.style.setProperty('--drift', `translate(${offset.toFixed(2)}vw, ${lift.toFixed(2)}vh)`)
+  }
   renderer.render(scene, camera)
 }
 
@@ -56,13 +69,17 @@ controls.addEventListener('change', () => {
   const center = trunkCenter(controls.target.y)
   camera.position.sub(controls.target).add(center)
   controls.target.copy(center)
+  if (camera.position.y < 0.35) {
+    camera.position.y = 0.35
+    camera.lookAt(center)
+  }
   draw()
 })
 
 function reset() {
   const distance = Math.max(9.2, 5.6 / camera.aspect, 7.8 / Math.max(0.4, 1 - 180 / innerHeight))
   controls.target.copy(trunkCenter(2.3))
-  camera.position.set(0, 0.55, Math.min(distance, 22)).add(controls.target)
+  camera.position.set(0, 0.55, Math.min(distance, 22)).multiplyScalar(camera.zoom).add(controls.target)
   controls.update()
   controls.dispatchEvent({ type: 'recenter' })
   draw()
@@ -77,9 +94,11 @@ window.addEventListener('resize', resize)
 document.querySelector('#reset').onclick = reset
 resize()
 
-const [model, points] = await Promise.all([
+const [model, points, stage, panorama] = await Promise.all([
   new GLTFLoader().loadAsync('./resources/models/pine_tree.glb'),
-  fetch('./resources/anchors.json').then(r => r.json())
+  fetch('./resources/anchors.json').then(r => r.json()),
+  mode === 'stage' ? createStage(trunkCenter(0), camera.zoom) : null,
+  mode === 'panorama' ? createPanorama() : null
 ])
 const needles = []
 model.scene.traverse(mesh => {
@@ -91,21 +110,15 @@ model.scene.traverse(mesh => {
   }
 })
 scene.add(model.scene)
+if (panorama) scene.add(panorama.mesh)
 
-const canvas = document.createElement('canvas')
-canvas.width = canvas.height = 256
-const ctx = canvas.getContext('2d')
-const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128)
-gradient.addColorStop(0, '#26372170')
-gradient.addColorStop(0.4, '#26372122')
-gradient.addColorStop(1, '#26372100')
-ctx.fillStyle = gradient
-ctx.fillRect(0, 0, 256, 256)
-const shadow = new T.Mesh(new T.PlaneGeometry(3.7, 3.7), new T.MeshBasicMaterial({
-  map: new T.CanvasTexture(canvas), transparent: true, depthWrite: false, side: T.DoubleSide
-}))
-shadow.rotation.x = -Math.PI / 2
-scene.add(shadow)
+const snow = createSnow(trunkCenter(0))
+if (stage) {
+  snow.scale.set(0.75, 1, 0.75)
+  snow.material.color.multiplyScalar(2.6)
+  scene.add(stage)
+}
+scene.add(snow)
 
 const shuffle = document.querySelector('#shuffle')
 const pick = createPicker(renderer, scene, camera, controls, points.length)
@@ -113,11 +126,9 @@ const cards = []
 const fadeIn = fadeInCards(draw)
 let anchors = place(points)
 
-function positionCard(card, p, faceCamera) {
+function positionCard(card, p) {
   card.position.copy(p)
-  const direction = faceCamera
-    ? camera.position.clone().sub(p)
-    : p.clone().sub(trunkCenter(p.y))
+  const direction = p.clone().sub(trunkCenter(p.y))
   card.rotation.y = Math.atan2(direction.x, direction.z) + card.userData.turn
 }
 
@@ -128,10 +139,10 @@ function update() {
   draw()
 }
 
-function hang(photo, visible) {
+function hang(photo, isNew) {
   const count = cards.length
   if (count === anchors.length) return false
-  const index = visible ? pick(anchors, count) : -1
+  const index = isNew ? pick(anchors, count) : -1
   if (index >= 0) {
     const chosen = anchors[index]
     anchors[index] = anchors[count]
@@ -139,7 +150,7 @@ function hang(photo, visible) {
   }
   const card = createCard(photo)
   card.userData.photo = photo
-  positionCard(card, anchors[count], index >= 0)
+  positionCard(card, anchors[count])
   cards.push(card)
   scene.add(card)
   fadeIn(card)
@@ -170,11 +181,11 @@ shuffle.onclick = () => {
       break
     }
   }
-  cards.forEach((card, i) => positionCard(card, anchors[i], false))
+  cards.forEach((card, i) => positionCard(card, anchors[i]))
   update()
 }
 
-setupLighting(scene, model.scene, trunkCenter, draw)
+setupLighting(scene, model.scene, trunkCenter, draw, mode === 'stage', panorama)
 setupNeedles(needles, draw)
 update()
 startOrbit(controls, trunkCenter)

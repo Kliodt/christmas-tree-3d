@@ -92,6 +92,9 @@ export function createGarland(tree, trunkCenter) {
       depthWrite: false, blending: T.AdditiveBlending
     })
   )
+  glow.onBeforeRender = (renderer, scene, camera) => {
+    glow.material.size = camera.zoom
+  }
   wire.add(bulbs, glow)
   tree.add(wire)
   return power => {

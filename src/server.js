@@ -4,7 +4,7 @@ import { extname } from 'node:path'
 
 const api = (process.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:36096').replace(/\/+$/, '')
 
-const types = { '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary' }
+const types = { '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary' }
 createServer(async (req, res) => {
   const path = req.url.split('?')[0]
   if (path === '/config.js') {

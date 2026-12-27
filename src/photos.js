@@ -5,8 +5,8 @@ const REFRESH_MS = 6000
 
 export function watchPhotos(onPhoto, removePhoto, hasSpace, report) {
   const received = new Set()
-  let active = new Set()
-  let initial = true
+  let active = new Map()
+  let initialIds
   let loading = false
   let online = false
   let queue = []
@@ -18,12 +18,12 @@ export function watchPhotos(onPhoto, removePhoto, hasSpace, report) {
     let failed = 0
     try {
       while (queue.length && hasSpace()) {
-        const { id, visible } = queue.shift()
+        const { id, is_sticker } = queue.shift()
         if (received.has(id)) continue
         try {
-          const photo = await loadPhoto(API + '/pictures/' + id + '/download')
+          const photo = await loadPhoto(API + '/pictures/' + id + '/download', is_sticker)
           photo.id = id
-          if (!active.has(id) || !onPhoto(photo, visible)) {
+          if (!active.has(id) || !onPhoto(photo, !initialIds.has(id))) {
             photo.face.map.dispose()
             photo.face.dispose()
             continue
@@ -54,17 +54,15 @@ export function watchPhotos(onPhoto, removePhoto, hasSpace, report) {
       const date = p => Date.parse(p.accepted_at || p.created_at)
       pictures.sort((a, b) => date(a) - date(b) || a.id - b.id)
 
-      active = new Set(pictures.map(p => p.id))
+      active = new Map(pictures.map(p => [p.id, p]))
+      initialIds ??= new Set(active.keys())
       for (const id of received) {
         if (active.has(id)) continue
         removePhoto(id)
         received.delete(id)
       }
 
-      queue = Array.from(active, (id, i) => ({
-        id, visible: !initial || i >= active.size - 3
-      })).filter(p => !received.has(p.id))
-      initial = false
+      queue = Array.from(active.values()).filter(p => !received.has(p.id))
       online = true
       loadQueue()
     } catch (error) {

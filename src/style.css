@@ -1,13 +1,60 @@
 * {
   box-sizing: border-box;
 }
+.hide-ui body > :not(canvas, .board-qr) {
+  display: none;
+}
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% 45%, #fffef7, #eeefe6 80%);
+  isolation: isolate;
+  background: #090922;
   font:
     14px "Segoe UI",
     sans-serif;
   color: #173e34;
+}
+body.glow {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 48% 22% at 50% 87%, #759bdc77, transparent 85%),
+    radial-gradient(ellipse 36% 55% at 0% 55%, #5847e59c, transparent),
+    radial-gradient(ellipse 35% 50% at 100% 43%, #246bd497, transparent),
+    radial-gradient(ellipse at 50% 64%, #233a6a, #10163b 58%, #070a21);
+}
+body.glow::before,
+body.glow::after {
+  content: "";
+  position: fixed;
+  inset: -4%;
+  pointer-events: none;
+  z-index: -1;
+}
+body.glow::before {
+  background: radial-gradient(ellipse at 50% 90%, #bfdcff, #5775cc 38%, #383281 75%, #141339);
+  opacity: calc(0.78 * var(--daylight, 0));
+}
+body.glow::after {
+  background: url("../resources/lights.svg") center / 100% 100% no-repeat;
+  transform: var(--drift);
+}
+body.winter {
+  background: #102542 url("../resources/night.png") center / cover no-repeat;
+}
+body.winter::before,
+body.winter::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body.winter::before {
+  background: url("../resources/day.png") center / cover no-repeat;
+  opacity: var(--daylight, 1);
+}
+body.winter::after {
+  background: linear-gradient(transparent 10%, #ffad744d 50%, transparent 85%);
+  opacity: var(--dusk, 0);
 }
 canvas {
   display: block;
@@ -195,19 +242,19 @@ a {
 }
 .board-qr {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  width: 150px;
-  border: 8px solid #f7f3e8;
-  padding: 6px;
-  background: #191d28;
-  box-shadow: 1px 3px 5px #25160666, 3px 8px 17px #25160638;
+  right: 14px;
+  bottom: 14px;
+  width: 122px;
+  filter: brightness(0);
+}
+.night .board-qr {
+  filter: none;
 }
 @media (max-width: 700px) {
   .board-qr {
-    width: 112px;
-    border-width: 5px;
-    padding: 4px;
+    right: 9px;
+    bottom: 9px;
+    width: 94px;
   }
   nav {
     left: calc(50% - 56px);
@@ -218,6 +265,10 @@ a {
     white-space: normal;
     max-width: calc(100% - 132px);
   }
+}
+.stage .motion label:has(#time),
+.stage #live {
+  display: none;
 }
 #live {
   width: 100%;
@@ -241,7 +292,7 @@ a {
 #live:enabled:hover {
   background: #d1e2d5;
 }
-.night header, .night #status, .night footer {
+:is(.glow, .stage, .night) header, :is(.glow, .stage, .night) #status, :is(.glow, .stage, .night) footer {
   color: #fff9ea;
   text-shadow: 0 1px 4px #0b1328;
 }

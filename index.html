@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ёлка с фотографиями</title>
+<script>
+if (new URLSearchParams(location.search).has('hideUI')) document.documentElement.classList.add('hide-ui')
+</script>
 <link rel="stylesheet" href="./src/style.css">
 <script type="importmap">
 {"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
@@ -18,7 +21,7 @@
 <label>
   <span>Густота хвои</span>
   <output for="density">100%</output>
-  <input id="density" type="range" min="0" max="100" step="1" value="100" disabled aria-label="Густота хвои">
+  <input id="density" type="range" min="0" max="100" step="1" value="30" disabled aria-label="Густота хвои">
 </label>
 <label>
   <span>Время суток</span>

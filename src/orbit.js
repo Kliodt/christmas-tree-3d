@@ -16,7 +16,7 @@ export function startOrbit(controls, trunkCenter) {
     orbit.setFromVector3(camera.position.clone().sub(controls.target))
     distance = orbit.radius
     height = controls.target.y
-    lift = Math.min(0.85, distance * 0.1, height, trunkCenter(Infinity).y - height)
+    lift = Math.min(0.85, distance * 0.1 / camera.zoom, height, trunkCenter(Infinity).y - height)
     phase = 0
     previous = performance.now()
     resumeAt = previous
@@ -38,7 +38,7 @@ export function startOrbit(controls, trunkCenter) {
     const zoom = Math.sin(phase * 3) ** 2
     const level = 1 - Math.floor(segment) % 3
     const y = height + lift * level * zoom
-    orbit.radius = distance - Math.min(distance * 0.38, Math.max(0, distance - 3)) * zoom
+    orbit.radius = distance - Math.min(distance * 0.38, Math.max(0, distance - 3 * camera.zoom)) * zoom
     controls.target.copy(trunkCenter(y))
     camera.position.setFromSpherical(orbit).add(controls.target)
     controls.update()

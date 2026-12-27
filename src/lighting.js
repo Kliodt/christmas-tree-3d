@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { createGarland } from './garland.js'
+import { setCardLighting } from './card.js'
 
-export function setupLighting(scene, tree, trunkCenter, draw) {
+export function setupLighting(scene, tree, trunkCenter, draw, fixedNight, panorama) {
   const sun = new T.DirectionalLight()
   const sky = new T.HemisphereLight()
   scene.add(sun, sky)
@@ -25,15 +26,20 @@ export function setupLighting(scene, tree, trunkCenter, draw) {
     sky.groundColor.set(0x625e80).lerp(new T.Color(0xd2d6c0), daylight)
     sky.intensity = 0.68 + 1.42 * daylight
     setGarland(1 - smooth(daylight, 0.04, 0.75))
+    setCardLighting(daylight)
+    panorama?.setDaylight(daylight)
 
-    const inner = new T.Color(0x243950).lerp(new T.Color(0xfffef7), daylight ** 2)
-      .lerp(new T.Color(0xefab77), dusk * 0.8)
-    const outer = new T.Color(0x090f21).lerp(new T.Color(0xeeefe6), daylight ** 3)
-    document.body.style.background = 'radial-gradient(ellipse at 50% 45%, ' + inner.getStyle() + ', ' + outer.getStyle() + ' 80%)'
+    document.body.style.setProperty('--daylight', daylight)
+    document.body.style.setProperty('--dusk', dusk)
     document.body.classList.toggle('night', daylight < 0.65)
     output.value = pad(Math.floor(hour)) + ':' + pad(minutes % 60)
     slider.setAttribute('aria-valuetext', output.value)
     draw()
+  }
+
+  if (fixedNight) {
+    apply(22 * 60)
+    return
   }
 
   function sync() {
