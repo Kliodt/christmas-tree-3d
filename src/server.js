@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 
+const host = process.env.HOST ?? '0.0.0.0'
 const api = (process.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:36096').replace(/\/+$/, '')
 
 const types = { '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary' }
@@ -20,5 +21,5 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end()
   }
-}).listen(5192, '127.0.0.1', () => console.log('http://127.0.0.1:5192'))
+}).listen(5192, host, () => console.log(`http://${host}:5192`))
 

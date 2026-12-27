@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!index.html
+!src/
+!resources/
+src/anchors.js
+src/trunk.js
+src/visibility.js

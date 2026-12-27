@@ -29,12 +29,16 @@ if (new URLSearchParams(location.search).has('hideUI')) document.documentElement
   <input id="time" type="range" min="0" max="1439" step="1" aria-label="Время суток">
 </label>
 <button id="live" disabled>Местное время</button>
-</div>
-<button id="reset" title="Вернуть камеру" aria-label="Вернуть камеру"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg></button>
-<nav>
 <button id="shuffle" title="Перемешать" aria-label="Перемешать" disabled><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-8q1-1 3-1h3m-3-3 3 3-3 3"/></svg><span>Перемешать</span></button>
 <button id="toggle" aria-label="Скрыть хвою" title="Скрыть хвою" disabled><svg viewBox="0 0 24 24"><path d="M12 2 5 12h3l-5 7h18l-5-7h3zM12 19v3"/></svg><span>Скрыть хвою</span></button>
-</nav>
+<div class="scenes" role="navigation" aria-label="Выбор сцены">
+  <a href="?glow">Блики</a>
+  <a href="?winter">Зима</a>
+  <a href="?stage">Сцена</a>
+  <a href="?panorama">Панорама</a>
+</div>
+</div>
+<button id="reset" title="Вернуть камеру" aria-label="Вернуть камеру"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg></button>
 <img class="board-qr" src="./resources/qr.png" alt="Отправить фото через Telegram">
 <footer><a href="https://sketchfab.com/3d-models/pine-tree-df42724e17eb4cfdb8b380ecc413b158">Pine Tree</a> · BazukaliKartal · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 <script type="module">

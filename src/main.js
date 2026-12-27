@@ -16,6 +16,7 @@ const PIXEL_RATIO = 1.5;
 const params = new URLSearchParams(location.search)
 const mode = ['winter', 'glow', 'stage', 'panorama'].find(name => params.has(name)) ?? 'glow'
 document.body.classList.add(mode)
+document.querySelector(`.scenes a[href="?${mode}"]`).setAttribute('aria-current', 'page')
 
 const renderer = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, alpha: true })
 renderer.setPixelRatio(PIXEL_RATIO)
