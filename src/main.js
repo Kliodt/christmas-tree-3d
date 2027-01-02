@@ -3,6 +3,8 @@ import { setupNeedles } from './needles.js'
 import { createCard, fadeInCards } from './card.js'
 import { watchPhotos } from './photos.js'
 import * as T from 'three'
+import anchorsUrl from '../resources/anchors.json?url'
+import trunkUrl from '../resources/trunk.json?url'
 import { createStage } from './stage.js'
 import { createPanorama } from './panorama.js'
 import { createSnow } from './snow.js'
@@ -27,7 +29,7 @@ camera.zoom = mode === 'stage' ? 1 / 3 : 1
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.minDistance = 0.35
 controls.maxDistance = 22 * camera.zoom
-const trunk = await fetch('./resources/trunk.json').then(r => r.json())
+const trunk = await fetch(trunkUrl).then(r => r.json())
 
 function trunkCenter(height) {
   const cm = T.MathUtils.clamp(height * 100, 0, trunk.length - 1)
@@ -98,7 +100,7 @@ resize()
 
 const [model, points, stage, panorama] = await Promise.all([
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(document.querySelector('#tree-model').href),
-  fetch('./resources/anchors.json').then(r => r.json()),
+  fetch(anchorsUrl).then(r => r.json()),
   mode === 'stage' ? createStage(trunkCenter(0), camera.zoom) : null,
   mode === 'panorama' ? createPanorama() : null
 ])

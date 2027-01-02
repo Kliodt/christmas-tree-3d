@@ -1,10 +1,12 @@
 import * as T from 'three'
+import nightUrl from '../resources/night.png?url'
+import dayUrl from '../resources/day.png?url'
 
 export async function createPanorama() {
   const loader = new T.TextureLoader()
   const [day, night] = await Promise.all([
-    loader.loadAsync('./resources/day.png'),
-    loader.loadAsync('./resources/night.png')
+    loader.loadAsync(dayUrl),
+    loader.loadAsync(nightUrl)
   ])
   // Чередуем обычный и зеркальный кадры, чтобы края совпадали.
   day.wrapS = night.wrapS = T.MirroredRepeatWrapping

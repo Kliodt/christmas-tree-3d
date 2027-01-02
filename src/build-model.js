@@ -31,7 +31,7 @@ const compressed = brotliCompressSync(glb, {
   params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY }
 })
 
-const html = await readFile('index.html', 'utf8')
+const html = await readFile('dist/index.html', 'utf8')
 await mkdir('dist/resources/models', { recursive: true })
 await writeFile('dist/' + file, glb)
 await writeFile('dist/' + file + '.br', compressed)

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import stageUrl from '../resources/stage.png?url'
 
 // Нижние 38% панорамы занимает пол. Выше него кулисы идут вертикально.
 function stageGeometry() {
@@ -15,7 +16,7 @@ function stageGeometry() {
 }
 
 export async function createStage(center, scale) {
-  const texture = await new T.TextureLoader().loadAsync('./resources/stage.png')
+  const texture = await new T.TextureLoader().loadAsync(stageUrl)
   texture.colorSpace = T.SRGBColorSpace
   texture.wrapS = T.RepeatWrapping
   const backdrop = new T.Mesh(stageGeometry(), new T.MeshBasicMaterial({

@@ -4,14 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
 <title>Ёлка с фотографиями</title>
-<link id="tree-model" rel="preload" href="./resources/models/pine_tree.glb" as="fetch" crossorigin>
+<link vite-ignore id="tree-model" rel="preload" href="./resources/models/pine_tree.glb" as="fetch" crossorigin>
 <script>
 if (new URLSearchParams(location.search).has('hideUI')) document.documentElement.classList.add('hide-ui')
 </script>
 <link rel="stylesheet" href="./src/style.css">
-<script type="importmap">
-{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
-</script>
 <canvas aria-label="Ёлка. Вращение мышью, приближение колесом, перемещение вдоль ствола правой кнопкой"></canvas>
 <header><h1>Фото на ёлке</h1><div id="status" role="status">Загрузка дерева…</div><div id="connection" role="status">Подключение к боту…</div></header>
 <div class="motion">

@@ -1,6 +1,8 @@
-import { API } from '/config.js'
 import { loadPhoto } from './card.js'
 
+const API = import.meta.env.DEV
+  ? (import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:36096').replace(/\/+$/, '')
+  : ''
 const REFRESH_MS = 6000
 
 export function watchPhotos(onPhoto, removePhoto, hasSpace, report) {
