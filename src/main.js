@@ -7,6 +7,7 @@ import { createStage } from './stage.js'
 import { createPanorama } from './panorama.js'
 import { createSnow } from './snow.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createPicker } from './picker.js'
 import { startOrbit } from './orbit.js'
@@ -96,7 +97,7 @@ document.querySelector('#reset').onclick = reset
 resize()
 
 const [model, points, stage, panorama] = await Promise.all([
-  new GLTFLoader().loadAsync('./resources/models/pine_tree.glb'),
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(document.querySelector('#tree-model').href),
   fetch('./resources/anchors.json').then(r => r.json()),
   mode === 'stage' ? createStage(trunkCenter(0), camera.zoom) : null,
   mode === 'panorama' ? createPanorama() : null
