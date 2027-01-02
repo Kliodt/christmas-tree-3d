@@ -1,0 +1,3 @@
+{$TREE_DOMAIN} {
+	reverse_proxy tree:5192
+}

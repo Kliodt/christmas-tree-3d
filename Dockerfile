@@ -10,4 +10,4 @@ COPY resources/ ./resources/
 
 USER node
 EXPOSE 5192
-CMD ["npm", "run", "dev"]
+CMD ["node", "src/server.js"]

@@ -2,7 +2,25 @@ services:
   tree:
     build: .
     restart: unless-stopped
-    ports:
-      - "36097:5192"
     environment:
       - VITE_API_BASE_URL
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - tree
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      TREE_DOMAIN: ${TREE_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
